@@ -1,0 +1,19 @@
+@model ListDetailDto
+@{ ViewData["Title"] = "Listeyi Düzenle"; }
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2>Listeyi Düzenle</h2>
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+            <label class="form-label">Liste adı</label>
+            <input class="form-control mb-2" name="name" value="@Model.Name" required readonly="@(Model.ListType != ListType.Ozel)" />
+            <label class="form-label">Açıklama</label>
+            <textarea class="form-control mb-2" name="description" rows="3">@Model.Description</textarea>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="isPublic" value="true" id="pub" checked="@Model.IsPublic" />
+                <label class="form-check-label" for="pub">Herkese açık</label>
+            </div>
+            <button class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link" asp-action="Detail" asp-route-id="@Model.Id">Vazgeç</a>
+        </form>
+    </div>
+</div>

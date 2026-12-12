@@ -1,0 +1,52 @@
+@model ListDetailDto
+@{ ViewData["Title"] = Model.Name; bool loggedIn = User.Identity?.IsAuthenticated == true; bool liked = ViewBag.LikedByMe == true; }
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">@Model.Name @if (!Model.IsPublic) { <span class="badge text-bg-secondary fs-6">gizli</span> }</h2>
+        <div class="text-muted"><a href="/u/@Model.OwnerUserName">@("@" + Model.OwnerUserName)</a> · @Model.ItemCount içerik · <i class="bi bi-heart"></i> @Model.LikeCount</div>
+        <p class="mt-2 mb-0">@Model.Description</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.IsMine)
+        {
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+            @if (Model.ListType == ListType.Ozel)
+            {
+                <form method="post" asp-action="Delete" asp-route-id="@Model.Id" onsubmit="return confirm('Liste silinsin mi?')">
+                    <button class="btn btn-outline-danger btn-sm">Sil</button>
+                </form>
+            }
+        }
+        else if (loggedIn && Model.IsPublic)
+        {
+            @* FG-21: Liste beğen ve kopyala *@
+            <form method="post" asp-action="Like" asp-route-id="@Model.Id">
+                <button class="btn btn-sm @(liked ? "btn-danger" : "btn-outline-danger")"><i class="bi bi-heart@(liked ? "-fill" : "")"></i> @(liked ? "Beğenildi" : "Beğen")</button>
+            </form>
+            <form method="post" asp-action="Copy" asp-route-id="@Model.Id">
+                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-copy"></i> Listelerime kopyala</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">Bu liste henüz boş. İçerik sayfalarından ekleyebilirsin.</p>
+}
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+    @foreach (var t in Model.Items)
+    {
+        <div class="col">
+            <partial name="_TitleCard" model="t" />
+            @if (Model.IsMine)
+            {
+                <form method="post" asp-action="RemoveItem">
+                    <input type="hidden" name="listId" value="@Model.Id" />
+                    <input type="hidden" name="titleId" value="@t.Id" />
+                    <button class="btn btn-link btn-sm text-danger p-0">Listeden çıkar</button>
+                </form>
+            }
+        </div>
+    }
+</div>

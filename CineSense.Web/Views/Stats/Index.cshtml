@@ -1,0 +1,49 @@
+@model StatsDto
+@{
+    ViewData["Title"] = "İstatistiklerim";
+    int maxMonth = Math.Max(1, Model.Monthly.Max(m => m.Count));
+    int maxGenre = Model.TopGenres.Count == 0 ? 1 : Model.TopGenres.Max(g => g.Count);
+}
+@* FG-29: Kişisel istatistikler *@
+<h2 class="mb-1">İstatistiklerim</h2>
+<p class="text-muted small mb-3">
+    <i class="bi bi-info-circle"></i> İstatistikler <a asp-controller="Lists" asp-action="Index">İzlediklerim</a> listene göre hesaplanır.
+    Bir içeriğe puan verdiğinde o içerik otomatik olarak İzlediklerim listene eklenir.
+</p>
+@if (Model.TotalWatched == 0)
+{
+    <div class="alert alert-light border">Henüz İzlediklerim listende içerik yok. Bir içeriğin sayfasında <b>İzledim</b> butonuna bas veya puan ver.</div>
+}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card card-body text-center"><div class="display-6 fw-bold">@Model.TotalWatched</div><div class="text-muted small">izlenen içerik</div></div></div>
+    <div class="col-6 col-md-3"><div class="card card-body text-center"><div class="display-6 fw-bold">@Model.RatingCount</div><div class="text-muted small">puan</div></div></div>
+    <div class="col-6 col-md-3"><div class="card card-body text-center"><div class="display-6 fw-bold">@Model.ReviewCount</div><div class="text-muted small">yorum</div></div></div>
+    <div class="col-6 col-md-3"><div class="card card-body text-center"><div class="display-6 fw-bold">@Model.AverageScore</div><div class="text-muted small">ortalama puanın</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h5>Son 12 ayda izlediklerin</h5>
+        <div class="bar-chart">
+            @foreach (var m in Model.Monthly)
+            {
+                <div class="bar-col">
+                    <div class="bar-value">@(m.Count > 0 ? m.Count.ToString() : "")</div>
+                    <div class="bar" style="height:@(m.Count * 100 / maxMonth)%"></div>
+                    <div class="bar-label">@m.Name</div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <h5>En çok izlediğin türler</h5>
+        @if (Model.TopGenres.Count == 0) { <p class="text-muted">Henüz veri yok.</p> }
+        @foreach (var g in Model.TopGenres)
+        {
+            <div class="mb-2">
+                <div class="d-flex justify-content-between small"><span>@g.Name</span><span>@g.Count</span></div>
+                <div class="progress" style="height:10px"><div class="progress-bar bg-warning" style="width:@(g.Count * 100 / maxGenre)%"></div></div>
+            </div>
+        }
+    </div>
+</div>

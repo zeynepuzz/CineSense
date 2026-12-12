@@ -1,0 +1,12 @@
+@model PosterModel
+@* Poster varsa resim, yoksa adın yazdığı renkli bir kutu gösterilir *@
+@if (!string.IsNullOrEmpty(Model.Url))
+{
+    <img class="poster" src="@Model.Url" alt="@Model.Name" loading="lazy" />
+}
+else
+{
+    <div class="poster poster-placeholder" style="--hue:@(Model.Name.Sum(c => (int)c) % 360)">
+        <span>@Model.Name</span>
+    </div>
+}

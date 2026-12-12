@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Business: İş kuralları, servisler, öneri ve sınıflandırma algoritmaları -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CineSense.Common\CineSense.Common.csproj" />
+    <ProjectReference Include="..\CineSense.DataAccess\CineSense.DataAccess.csproj" />
+  </ItemGroup>
+</Project>

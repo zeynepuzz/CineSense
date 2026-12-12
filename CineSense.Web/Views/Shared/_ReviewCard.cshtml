@@ -1,0 +1,67 @@
+@model ReviewDto
+@{ bool loggedIn = User.Identity?.IsAuthenticated == true; }
+<div class="card mb-2">
+    <div class="card-body py-2">
+        <div class="d-flex justify-content-between small">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <partial name="_Avatar" model="new AvatarModel(Model.AvatarUrl, Model.DisplayName, 26)" />
+                <a href="/u/@Model.UserName" class="fw-semibold">@Model.DisplayName</a>
+                @if (!string.IsNullOrEmpty(Model.TitleName))
+                {
+                    <span class="text-muted"> · <a class="text-muted" asp-controller="Titles" asp-action="Detail" asp-route-id="@Model.TitleId">@Model.TitleName</a></span>
+                }
+                @if (Model.Sentiment == Sentiment.Olumlu) { <span class="badge text-bg-success ms-1">olumlu</span> }
+                @if (Model.Sentiment == Sentiment.Olumsuz) { <span class="badge text-bg-danger ms-1">olumsuz</span> }
+            </div>
+            <span class="text-muted">@Model.CreatedDate.ToString("dd.MM.yyyy")</span>
+        </div>
+
+        @* UI-04: Spoiler içeren yorum bulanık gösterilir. Metin Razor tarafından HTML olarak değil
+           düz metin olarak basılır, böylece <script> gibi kodlar çalışmaz (FOG-07, KK-08). *@
+        @if (Model.IsSpoiler)
+        {
+            <div class="spoiler-box mt-2">
+                <p class="spoiler mb-1">@Model.Content</p>
+                <button type="button" class="btn btn-sm btn-outline-warning spoiler-btn"><i class="bi bi-eye"></i> Spoiler'ı göster</button>
+            </div>
+        }
+        else
+        {
+            <p class="mt-2 mb-1">@Model.Content</p>
+        }
+
+        <div class="d-flex gap-2 align-items-center small">
+            @if (loggedIn && !Model.IsMine)
+            {
+                <form method="post" asp-controller="Reviews" asp-action="Like" asp-route-id="@Model.Id">
+                    <button class="btn btn-sm btn-link p-0 text-decoration-none"><i class="bi @(Model.LikedByMe ? "bi-heart-fill text-danger" : "bi-heart")"></i> @Model.LikeCount</button>
+                </form>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-link p-0 text-muted text-decoration-none" data-bs-toggle="dropdown"><i class="bi bi-flag"></i> Raporla</button>
+                    <div class="dropdown-menu p-2" style="min-width:240px">
+                        <form method="post" asp-controller="Reviews" asp-action="Report" asp-route-id="@Model.Id">
+                            <select class="form-select form-select-sm mb-2" name="reason">
+                                @foreach (var reason in Constants.ReportReasons)
+                                {
+                                    <option>@reason</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-danger w-100">Gönder</button>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <span class="text-muted"><i class="bi bi-heart"></i> @Model.LikeCount</span>
+            }
+            @if (Model.IsMine)
+            {
+                <a class="ms-2" asp-controller="Reviews" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+                <form method="post" asp-controller="Reviews" asp-action="Delete" asp-route-id="@Model.Id" onsubmit="return confirm('Yorum silinsin mi?')">
+                    <button class="btn btn-sm btn-link p-0 text-danger text-decoration-none">Sil</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

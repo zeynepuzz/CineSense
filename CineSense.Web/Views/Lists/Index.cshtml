@@ -1,0 +1,42 @@
+@model List<ListSummaryDto>
+@{ ViewData["Title"] = "Listelerim"; }
+<h2 class="mb-3">Listelerim</h2>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="list-group">
+            @foreach (var l in Model)
+            {
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" asp-action="Detail" asp-route-id="@l.Id">
+                    <div>
+                        <div class="fw-semibold">
+                            @if (l.ListType != ListType.Ozel) { <i class="bi bi-pin-angle text-muted"></i> }
+                            @l.Name
+                            @if (!l.IsPublic) { <span class="badge text-bg-secondary ms-1">gizli</span> }
+                        </div>
+                        <div class="small text-muted">@l.Description</div>
+                    </div>
+                    <span class="small text-muted">@l.ItemCount içerik · <i class="bi bi-heart"></i> @l.LikeCount</span>
+                </a>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        @* FG-20: Özel liste oluşturma *@
+        <div class="card">
+            <div class="card-header fw-semibold">Yeni Liste</div>
+            <div class="card-body">
+                <form method="post" asp-action="Create">
+                    <input class="form-control" name="name" placeholder="Liste adı (örn. En iyi 10 korku filmi)" required />
+                    <partial name="_FieldError" model="@("name")" />
+                    <div class="mb-2"></div>
+                    <textarea class="form-control mb-2" name="description" rows="2" placeholder="Açıklama"></textarea>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="isPublic" value="true" id="pub" checked />
+                        <label class="form-check-label" for="pub">Herkese açık</label>
+                    </div>
+                    <button class="btn btn-primary w-100">Oluştur</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

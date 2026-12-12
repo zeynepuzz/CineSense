@@ -1,0 +1,116 @@
+@model AdminDashboardDto
+@{ ViewData["Title"] = "Yönetici Paneli"; }
+@* FG-30: Yönetici paneli *@
+<h2 class="mb-3">Yönetici Paneli</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md"><div class="card card-body text-center"><div class="fs-3 fw-bold">@Model.UserCount</div><div class="small text-muted">kullanıcı</div></div></div>
+    <div class="col-6 col-md"><div class="card card-body text-center"><div class="fs-3 fw-bold">@Model.TitleCount</div><div class="small text-muted">film/dizi</div></div></div>
+    <div class="col-6 col-md"><div class="card card-body text-center"><div class="fs-3 fw-bold">@Model.RatingCount</div><div class="small text-muted">puan</div></div></div>
+    <div class="col-6 col-md"><div class="card card-body text-center"><div class="fs-3 fw-bold">@Model.ReviewCount</div><div class="small text-muted">yorum</div></div></div>
+    <div class="col-6 col-md"><div class="card card-body text-center"><div class="fs-3 fw-bold text-danger">@Model.PendingReportCount</div><div class="small text-muted">bekleyen rapor</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Öneri modeli (Matrix Factorization)</div>
+            <div class="card-body">
+                @if (Model.Metrics != null)
+                {
+                    <table class="table table-sm mb-3">
+                        <tr><td>Eğitimde kullanılan puan</td><td>@Model.Metrics.RatingCount</td></tr>
+                        <tr><td>Eğitim RMSE</td><td>@Model.Metrics.TrainRmse</td></tr>
+                        <tr><td><b>Test RMSE</b> (modelin görmediği %20)</td><td><b>@Model.Metrics.TestRmse</b></td></tr>
+                        <tr><td>Basit model RMSE (herkese ortalama)</td><td>@Model.Metrics.BaselineRmse</td></tr>
+                        <tr><td>Son eğitim</td><td>@Model.Metrics.TrainedAt.ToString("dd.MM.yyyy HH:mm")</td></tr>
+                    </table>
+                }
+                <form method="post" asp-action="TrainModel"><button class="btn btn-primary btn-sm">Modeli yeniden eğit</button></form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Sınıflandırıcılar ve TMDB</div>
+            <div class="card-body">
+                <p>Spoiler sınıflandırıcısının test doğruluğu: <b>@Model.SpoilerAccuracy</b></p>
+                <p class="mb-2">TMDB API anahtarı: @(ViewBag.TmdbConfigured == true ? "girilmiş" : "girilmemiş (README'ye bakın)")</p>
+                <form method="post" asp-action="SyncTmdb"><button class="btn btn-outline-primary btn-sm" disabled="@(ViewBag.TmdbConfigured != true)">TMDB'den senkronize et</button></form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Bekleyen Raporlar</h4>
+@if (Model.Reports.Count == 0) { <p class="text-muted">Bekleyen rapor yok.</p> }
+@foreach (var r in Model.Reports)
+{
+    <div class="card mb-2">
+        <div class="card-body py-2">
+            <div class="small text-muted">@r.CreatedDate.ToString("dd.MM.yyyy HH:mm") · <b>@r.ReporterName</b> raporladı · Gerekçe: <b>@r.Reason</b></div>
+            <div class="my-1"><b>@r.ReviewAuthor</b> (@r.TitleName): @r.ReviewContent</div>
+            <div class="d-flex gap-2">
+                <form method="post" asp-action="DeleteReview">
+                    <input type="hidden" name="reviewId" value="@r.ReviewId" />
+                    <input type="hidden" name="reportId" value="@r.Id" />
+                    <button class="btn btn-danger btn-sm">Yorumu sil</button>
+                </form>
+                <form method="post" asp-action="CloseReport">
+                    <input type="hidden" name="reportId" value="@r.Id" />
+                    <button class="btn btn-outline-secondary btn-sm">Raporu kapat</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<h4 class="mt-4">Kullanıcılar</h4>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Kayıt</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var u in Model.Users)
+            {
+                <tr>
+                    <td><a href="/u/@u.UserName">@u.UserName</a></td>
+                    <td>@u.Email</td>
+                    <td>@u.Role</td>
+                    <td>@u.CreatedDate.ToString("dd.MM.yyyy")</td>
+                    <td>@if (u.IsSuspended) { <span class="badge text-bg-danger">askıda</span> } else { <span class="badge text-bg-success">aktif</span> }</td>
+                    <td>
+                        @if (u.Role != UserRole.Admin)
+                        {
+                            <form method="post" asp-action="ToggleSuspend" class="d-inline">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <button class="btn btn-sm @(u.IsSuspended ? "btn-outline-success" : "btn-outline-danger")">@(u.IsSuspended ? "Askıdan çıkar" : "Askıya al")</button>
+                            </form>
+                            <form method="post" asp-action="DeleteUser" class="d-inline" onsubmit="return confirm('@u.UserName silinsin mi?');">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <button class="btn btn-sm btn-outline-dark">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@* ---------- Son loglar (FOG-18) ---------- *@
+<h4 class="mt-4">Son Loglar</h4>
+<div class="table-responsive">
+    <table class="table table-sm small">
+        <thead><tr><th>Tarih</th><th>Seviye</th><th>Mesaj</th><th>Kullanıcı Id</th></tr></thead>
+        <tbody>
+            @foreach (var l in Model.Logs)
+            {
+                <tr>
+                    <td class="text-nowrap">@l.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td><span class="badge @(l.Level == LogLevelType.Hata ? "text-bg-danger" : l.Level == LogLevelType.Uyari ? "text-bg-warning" : "text-bg-secondary")">@l.Level</span></td>
+                    <td>@l.Message</td>
+                    <td>@l.UserId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

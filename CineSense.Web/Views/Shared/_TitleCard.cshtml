@@ -1,0 +1,13 @@
+@model TitleCardDto
+@* UI-03: Kartta poster, ad, yıl ve ağırlıklı puan *@
+<a class="title-card text-decoration-none text-reset" asp-controller="Titles" asp-action="Detail" asp-route-id="@Model.Id">
+    <partial name="_Poster" model="new PosterModel(Model.PosterUrl, Model.Name)" />
+    <div class="mt-1 small fw-semibold text-truncate" title="@Model.Name">@Model.Name</div>
+    <div class="small text-muted">
+        @Model.Year · @(Model.Type == TitleType.Film ? "Film" : "Dizi")
+        @if (Model.RatingCount > 0)
+        {
+            <span class="float-end text-warning-emphasis"><i class="bi bi-star-fill text-warning"></i> @Model.WeightedRating.ToString("0.0")</span>
+        }
+    </div>
+</a>

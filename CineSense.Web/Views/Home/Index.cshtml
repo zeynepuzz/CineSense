@@ -1,0 +1,75 @@
+@model HomeViewModel
+@{ ViewData["Title"] = "Ana Sayfa"; bool loggedIn = User.Identity?.IsAuthenticated == true; }
+
+@if (!loggedIn)
+{
+    <div class="p-4 p-md-5 mb-4 rounded-3 hero text-white">
+        <h1 class="display-5 fw-bold">Ne izlesem?</h1>
+        <p class="lead">CineSense ile film ve dizileri puanla, yorum yaz, listeler oluştur. Zevkine göre kişisel öneriler al.</p>
+        <a class="btn btn-warning btn-lg" asp-controller="Account" asp-action="Register">Hemen Katıl</a>
+    </div>
+}
+else if (ViewBag.NeedsOnboarding == true)
+{
+    <div class="alert alert-info d-flex justify-content-between align-items-center">
+        <span>Kişisel öneriler için birkaç içerik puanla.</span>
+        <a class="btn btn-sm btn-primary" asp-controller="Account" asp-action="Onboarding">Başla</a>
+    </div>
+}
+
+@if (loggedIn)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="mb-0">Senin İçin</h4>
+                <a asp-controller="Recommendations" asp-action="Index">Tümü →</a>
+            </div>
+            <div class="row row-cols-2 row-cols-sm-3 g-3">
+                @foreach (var r in Model.Recommendations)
+                {
+                    <div class="col"><partial name="_TitleCard" model="r.Title" /></div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            @* FG-23: Takip edilenlerin aktivite akışı *@
+            <h4>Takip Ettiklerin</h4>
+            @if (Model.Feed.Count == 0)
+            {
+                <p class="text-muted small">Henüz kimseyi takip etmiyorsun. Profillere girip takip edebilirsin.</p>
+            }
+            <ul class="list-group list-group-flush feed">
+                @foreach (var a in Model.Feed)
+                {
+                    <li class="list-group-item px-0 small">
+                        <partial name="_Avatar" model="new AvatarModel(a.AvatarUrl, a.DisplayName, 22)" />
+                        <a href="/u/@a.UserName" class="fw-semibold">@a.DisplayName</a>
+                        @if (a.TitleId != null)
+                        {
+                            <a class="text-reset" asp-controller="Titles" asp-action="Detail" asp-route-id="@a.TitleId">@a.Text</a>
+                        }
+                        else
+                        {
+                            <span>@a.Text</span>
+                        }
+                        <div class="text-muted">@a.CreatedDate.ToString("dd.MM.yyyy HH:mm")</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@if (Model.RecentlyViewed.Count > 0)
+{
+    <h4>Son Baktıkların</h4>
+    <partial name="_TitleRow" model="Model.RecentlyViewed" />
+    <div class="mb-4"></div>
+}
+
+<h4>Bu Hafta Trend</h4>
+<partial name="_TitleRow" model="Model.Trending" />
+
+<h4 class="mt-4">En Yüksek Puanlılar</h4>
+<partial name="_TitleRow" model="Model.TopRated" />

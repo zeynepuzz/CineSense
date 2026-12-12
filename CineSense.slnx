@@ -1,0 +1,9 @@
+<Solution>
+  <!-- Katman sırası: Data → DataAccess → Business → Common → View (Web) -->
+  <Project Path="CineSense.Data/CineSense.Data.csproj" />
+  <Project Path="CineSense.DataAccess/CineSense.DataAccess.csproj" />
+  <Project Path="CineSense.Business/CineSense.Business.csproj" />
+  <Project Path="CineSense.Common/CineSense.Common.csproj" />
+  <Project Path="CineSense.Web/CineSense.Web.csproj" />
+  <Project Path="CineSense.Tests/CineSense.Tests.csproj" />
+</Solution>

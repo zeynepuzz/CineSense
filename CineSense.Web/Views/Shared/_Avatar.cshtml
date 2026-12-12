@@ -1,0 +1,11 @@
+@model AvatarModel
+@* Profil resmi: varsa resim, yoksa adın baş harfi *@
+@if (!string.IsNullOrEmpty(Model.Url))
+{
+    <img src="@Model.Url" alt="@Model.Name" class="rounded-circle flex-shrink-0" style="width:@(Model.Size)px;height:@(Model.Size)px;object-fit:cover" />
+}
+else
+{
+    <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+          style="width:@(Model.Size)px;height:@(Model.Size)px;font-size:@(Model.Size / 2.4)px;background:hsl(@(Model.Name.Sum(c => (int)c) % 360),45%,45%)">@(string.IsNullOrEmpty(Model.Name) ? "?" : Model.Name.Substring(0, 1).ToUpper())</span>
+}

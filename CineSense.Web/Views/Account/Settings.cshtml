@@ -1,0 +1,115 @@
+@model SettingsViewModel
+@using CineSense.Common.Helpers
+@{ ViewData["Title"] = "Ayarlar"; }
+<h2 class="mb-4">Ayarlar</h2>
+<div class="row g-4">
+    <div class="col-lg-7">
+        @* ---------- Profil resmi (FG-03) ---------- *@
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Profil Resmi</div>
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <partial name="_Avatar" model="new AvatarModel(Model.Profile.AvatarUrl, Model.Profile.DisplayName, 72)" />
+                    @if (!string.IsNullOrEmpty(Model.Profile.AvatarUrl))
+                    {
+                        <form method="post" asp-action="RemoveAvatar">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Resmi kaldır</button>
+                        </form>
+                    }
+                </div>
+
+                <div class="small text-muted mb-2">Hazır avatarlardan birini seç:</div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @foreach (var preset in Model.PresetAvatars)
+                    {
+                        <form method="post" asp-action="SetPresetAvatar">
+                            <input type="hidden" name="avatar" value="@preset" />
+                            <button type="submit" class="btn p-0 border-0" title="Bu avatarı seç">
+                                <img src="@preset" alt="avatar" class="rounded-circle @(preset == Model.Profile.AvatarUrl ? "border border-3 border-primary" : "")" style="width:52px;height:52px" />
+                            </button>
+                        </form>
+                    }
+                </div>
+
+                <div class="small text-muted mb-2">Ya da kendi resmini yükle (JPG, PNG, WEBP · en fazla 2 MB):</div>
+                <form method="post" asp-action="UploadAvatar" enctype="multipart/form-data" class="d-flex gap-2">
+                    <input class="form-control form-control-sm" type="file" name="file" accept=".jpg,.jpeg,.png,.webp" required />
+                    <button class="btn btn-sm btn-primary" type="submit">Yükle</button>
+                </form>
+                <partial name="_FieldError" model="@("avatar")" />
+            </div>
+        </div>
+
+        @* ---------- Profil bilgileri ---------- *@
+        <div class="card">
+            <div class="card-header fw-semibold">Profil</div>
+            <div class="card-body">
+                <form method="post" asp-action="Settings">
+                    <div class="mb-3">
+                        <label class="form-label">Ad soyad</label>
+                        <input class="form-control" name="DisplayName" value="@Model.Profile.DisplayName" required />
+                        <partial name="_FieldError" model="@("DisplayName")" />
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="ShowFullName" value="true" id="showFull" checked="@Model.Profile.ShowFullName" />
+                        <label class="form-check-label" for="showFull">Adımı tam göster</label>
+                        <div class="form-text">
+                            Kapalıyken diğer kullanıcılar seni <b>@NameHelper.Format(Model.Profile.DisplayName, false)</b> olarak görür;
+                            açıkken <b>@Model.Profile.DisplayName</b> olarak görür.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Biyografi</label>
+                        <textarea class="form-control" name="Bio" rows="3">@Model.Profile.Bio</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label d-block">Favori türler</label>
+                        @foreach (var g in Model.Genres)
+                        {
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="FavoriteGenreIds" value="@g.Id" id="g@(g.Id)"
+                                       checked="@Model.Profile.FavoriteGenreIds.Contains(g.Id)" />
+                                <label class="form-check-label" for="g@(g.Id)">@g.Name</label>
+                            </div>
+                        }
+                    </div>
+                    <button class="btn btn-primary" type="submit">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header fw-semibold">Şifre Değiştir</div>
+            <div class="card-body">
+                <form method="post" asp-action="ChangePassword">
+                    <div class="mb-3">
+                        <label class="form-label">Mevcut şifre</label>
+                        <input class="form-control" type="password" name="oldPassword" required />
+                        <partial name="_FieldError" model="@("oldPassword")" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Yeni şifre</label>
+                        <input class="form-control" type="password" name="newPassword" required minlength="8" maxlength="64" autocomplete="new-password" />
+                        <partial name="_FieldError" model="@("newPassword")" />
+                        <div class="form-text">En az 8 karakter; büyük harf, küçük harf, rakam ve özel karakter (. ! ? * gibi) içermeli. Eski şifrenle aynı olamaz.</div>
+                    </div>
+                    <button class="btn btn-outline-primary" type="submit">Şifreyi Değiştir</button>
+                </form>
+            </div>
+        </div>
+
+        @* ---------- Hesabı sil (FOG-12: soft delete) ---------- *@
+        <div class="card border-danger">
+            <div class="card-header fw-semibold text-danger">Hesabı Sil</div>
+            <div class="card-body">
+                <p class="small text-muted">Yorumların gizlenir, takip ilişkilerin kaldırılır. Verdiğin puanlar anonim olarak kalır. Bu işlem geri alınamaz.</p>
+                <form method="post" asp-action="DeleteAccount" onsubmit="return confirm('Hesabını silmek istediğine emin misin?');">
+                    <input class="form-control mb-2" type="password" name="deletePassword" placeholder="Onay için şifren" required />
+                    <partial name="_FieldError" model="@("deletePassword")" />
+                    <button class="btn btn-outline-danger btn-sm mt-2" type="submit">Hesabımı sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

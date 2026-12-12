@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Data: Entity sınıfları (tablolar), DbContext ve veritabanı bağlantısı -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CineSense.Common\CineSense.Common.csproj" />
+  </ItemGroup>
+</Project>

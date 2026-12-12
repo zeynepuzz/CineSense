@@ -1,0 +1,38 @@
+@model OnboardingViewModel
+@{ ViewData["Title"] = "Başlangıç"; }
+@* FG-28: Yeni üyeye favori tür seçimi ve en az 5 içerik puanlaması *@
+<h2>Hoş geldin! Zevkini tanıyalım</h2>
+<p class="text-muted">Favori türlerini seç ve izlediğin en az @Constants.OnboardingMinRatings içeriği puanla. Önerilerin buna göre hazırlanacak.</p>
+
+<form method="post" asp-action="Onboarding">
+    <h5 class="mt-4">1. Favori türlerin</h5>
+    <div class="mb-3">
+        @foreach (var g in Model.Genres)
+        {
+            <input type="checkbox" class="btn-check" name="genreIds" value="@g.Id" id="og@(g.Id)" checked="@Model.SelectedGenreIds.Contains(g.Id)" />
+            <label class="btn btn-outline-secondary btn-sm mb-1" for="og@(g.Id)">@g.Name</label>
+        }
+    </div>
+
+    <h5 class="mt-4">2. İzlediklerini puanla</h5>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+        @foreach (var t in Model.Titles)
+        {
+            <div class="col">
+                <partial name="_Poster" model="new PosterModel(t.PosterUrl, t.Name)" />
+                <div class="small fw-semibold text-truncate mt-1">@t.Name</div>
+                <select class="form-select form-select-sm mt-1" name="ratings[@t.Id]">
+                    <option value="">İzlemedim</option>
+                    @for (int i = 10; i >= 1; i--)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+        }
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Önerilerimi Göster</button>
+        <a class="btn btn-link" href="/">Şimdilik atla</a>
+    </div>
+</form>

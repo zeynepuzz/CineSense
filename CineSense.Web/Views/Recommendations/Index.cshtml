@@ -1,0 +1,20 @@
+@model List<RecommendationDto>
+@{ ViewData["Title"] = "Öneriler"; }
+@* FG-26: Kişisel öneri listesi ve "neden önerildi" açıklaması *@
+<h2>Senin İçin Öneriler</h2>
+@if (ViewBag.NeedsOnboarding == true)
+{
+    <div class="alert alert-info">
+        Henüz @Constants.OnboardingMinRatings'ten az puanın var; öneriler favori türlerine ve popüler içeriklere göre hazırlandı.
+        <a asp-controller="Account" asp-action="Onboarding">Daha fazla puanla</a> ve önerilerin kişiselleşsin.
+    </div>
+}
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3 mt-1">
+    @foreach (var r in Model)
+    {
+        <div class="col">
+            <partial name="_TitleCard" model="r.Title" />
+            <div class="small text-success mt-1"><i class="bi bi-lightbulb"></i> @r.Reason</div>
+        </div>
+    }
+</div>

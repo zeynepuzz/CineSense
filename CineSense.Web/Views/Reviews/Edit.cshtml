@@ -1,0 +1,18 @@
+@model ReviewDto
+@{ ViewData["Title"] = "Yorumu Düzenle"; }
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h2>Yorumu Düzenle</h2>
+        <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+            <textarea class="form-control" name="content" rows="5" maxlength="2000" required>@Model.Content</textarea>
+            <partial name="_FieldError" model="@("content")" />
+            <div class="mb-2"></div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="isSpoiler" value="true" id="sp" checked="@Model.IsSpoiler" />
+                <label class="form-check-label" for="sp">Spoiler içerir</label>
+            </div>
+            <button class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link" asp-controller="Titles" asp-action="Detail" asp-route-id="@Model.TitleId">Vazgeç</a>
+        </form>
+    </div>
+</div>

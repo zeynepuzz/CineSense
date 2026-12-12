@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Common: Katmanlar arası ortak DTO'lar, enum'lar, sabitler, loglama ve kimlik doğrulama yardımcıları -->
+  <ItemGroup>
+    <!-- Şifre hash'leme (ASP.NET Core Identity PasswordHasher) için -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

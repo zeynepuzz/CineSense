@@ -1,0 +1,16 @@
+@model DiscoverViewModel
+@{ ViewData["Title"] = "Keşfet"; }
+@* FG-11: Keşfet sayfası *@
+<h2 class="mb-3">Keşfet</h2>
+
+<h4>Bu Hafta Trend</h4>
+<partial name="_TitleRow" model="Model.Trending" />
+
+<h4 class="mt-4">En Yüksek Puanlılar</h4>
+<partial name="_TitleRow" model="Model.TopRated" />
+
+@foreach (var showcase in Model.Showcases)
+{
+    <h4 class="mt-4">@showcase.Key</h4>
+    <partial name="_TitleRow" model="showcase.Value" />
+}

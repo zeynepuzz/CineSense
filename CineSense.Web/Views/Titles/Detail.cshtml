@@ -1,0 +1,148 @@
+@model TitleDetailViewModel
+@{
+    var t = Model.Title;
+    ViewData["Title"] = t.Name;
+    bool loggedIn = User.Identity?.IsAuthenticated == true;
+}
+@* FG-08: İçerik detay sayfası *@
+<div class="row g-4">
+    <div class="col-md-3">
+        <partial name="_Poster" model="new PosterModel(t.PosterUrl, t.Name)" />
+        @if (loggedIn)
+        {
+            <div class="d-grid gap-2 mt-3">
+                <form method="post" asp-action="ToggleList">
+                    <input type="hidden" name="titleId" value="@t.Id" />
+                    <input type="hidden" name="type" value="@ListType.Izlediklerim" />
+                    <button class="btn btn-sm w-100 @(Model.InWatched ? "btn-success" : "btn-outline-success")">
+                        <i class="bi @(Model.InWatched ? "bi-check-circle-fill" : "bi-eye")"></i> @(Model.InWatched ? "İzledim" : "İzledim olarak işaretle")
+                    </button>
+                </form>
+                <form method="post" asp-action="ToggleList">
+                    <input type="hidden" name="titleId" value="@t.Id" />
+                    <input type="hidden" name="type" value="@ListType.Izleyeceklerim" />
+                    <button class="btn btn-sm w-100 @(Model.InWatchlist ? "btn-primary" : "btn-outline-primary")">
+                        <i class="bi bi-bookmark@(Model.InWatchlist ? "-fill" : "")"></i> @(Model.InWatchlist ? "İzleyeceklerimde" : "İzleyeceklerime ekle")
+                    </button>
+                </form>
+                @if (Model.MyLists.Count > 0)
+                {
+                    <form method="post" asp-action="AddToList" class="input-group input-group-sm">
+                        <input type="hidden" name="titleId" value="@t.Id" />
+                        <select class="form-select" name="listId">
+                            @foreach (var l in Model.MyLists)
+                            {
+                                <option value="@l.Id">@l.Name</option>
+                            }
+                        </select>
+                        <button class="btn btn-outline-secondary">Ekle</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-md-9">
+        <h1 class="mb-1">@t.Name</h1>
+        <div class="text-muted mb-2">
+            @(t.Type == TitleType.Film ? "Film" : "Dizi")
+            @if (t.ReleaseDate != null) { <span> · @t.ReleaseDate.Value.Year</span> }
+            @if (t.RuntimeMin != null) { <span> · @t.RuntimeMin dk</span> }
+            @if (t.SeasonCount != null) { <span> · @t.SeasonCount sezon</span> }
+        </div>
+        <div class="mb-3">
+            @foreach (var g in t.Genres)
+            {
+                <span class="badge text-bg-secondary me-1">@g</span>
+            }
+        </div>
+
+        <div class="d-flex flex-wrap gap-4 align-items-center mb-3">
+            <div>
+                <div class="display-6 fw-bold"><i class="bi bi-star-fill text-warning"></i> @(t.RatingCount > 0 ? t.WeightedRating.ToString("0.0") : "-")</div>
+                <div class="small text-muted">Ağırlıklı puan · @t.RatingCount oy (ortalama @t.AvgRating.ToString("0.0"))</div>
+            </div>
+            @if (t.PositivePercent != null)
+            {
+                @* FG-17: Duygu analizi özeti *@
+                <div>
+                    <div class="fs-4 fw-semibold text-success">%@t.PositivePercent</div>
+                    <div class="small text-muted">yorumların olumlu</div>
+                </div>
+            }
+            @if (loggedIn)
+            {
+                @* FG-12: 1-10 arası puan ver / değiştir *@
+                <form method="post" asp-action="Rate" class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="titleId" value="@t.Id" />
+                    <select class="form-select form-select-sm" name="score" style="width:auto">
+                        @for (int i = 10; i >= 1; i--)
+                        {
+                            <option value="@i" selected="@(Model.MyRating == i)">@i</option>
+                        }
+                    </select>
+                    <button class="btn btn-warning btn-sm">@(Model.MyRating == null ? "Puan Ver" : "Puanı Güncelle")</button>
+                </form>
+                @if (Model.MyRating != null)
+                {
+                    <form method="post" asp-action="RemoveRating">
+                        <input type="hidden" name="titleId" value="@t.Id" />
+                        <button class="btn btn-link btn-sm text-danger">Puanımı kaldır (@Model.MyRating)</button>
+                    </form>
+                }
+            }
+        </div>
+
+        <p>@t.Overview</p>
+        @if (t.Directors.Count > 0)
+        {
+            <p class="mb-1"><b>@(t.Type == TitleType.Film ? "Yönetmen" : "Yaratıcı"):</b> @string.Join(", ", t.Directors)</p>
+        }
+        @if (t.Cast.Count > 0)
+        {
+            <p><b>Oyuncular:</b> @string.Join(", ", t.Cast.Select(c => string.IsNullOrEmpty(c.Character) ? c.Name : $"{c.Name} ({c.Character})"))</p>
+        }
+
+        @* FG-27: Buna benzerler *@
+        @if (Model.Similar.Count > 0)
+        {
+            <h5 class="mt-4">Buna Benzerler</h5>
+            <partial name="_TitleRow" model="Model.Similar" />
+        }
+
+        @* FG-14 ... FG-18: Yorumlar *@
+        <div class="d-flex justify-content-between align-items-center mt-5 mb-2">
+            <h5 class="mb-0">Yorumlar (@t.ReviewCount)</h5>
+            <div class="btn-group btn-group-sm">
+                <a class="btn @(Model.Sort != "new" ? "btn-dark" : "btn-outline-dark")" asp-action="Detail" asp-route-id="@t.Id" asp-route-sort="likes">En çok beğenilen</a>
+                <a class="btn @(Model.Sort == "new" ? "btn-dark" : "btn-outline-dark")" asp-action="Detail" asp-route-id="@t.Id" asp-route-sort="new">En yeni</a>
+            </div>
+        </div>
+
+        @if (loggedIn)
+        {
+            <form method="post" asp-controller="Reviews" asp-action="Create" class="mb-4">
+                <input type="hidden" name="titleId" value="@t.Id" />
+                <textarea class="form-control" name="content" rows="3" maxlength="2000" placeholder="Bu içerik hakkında ne düşünüyorsun?" required></textarea>
+                <partial name="_FieldError" model="@("content")" />
+                <div class="mb-2"></div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="isSpoiler" value="true" id="spoilerCheck" />
+                        <label class="form-check-label small" for="spoilerCheck">Spoiler içerir</label>
+                    </div>
+                    <button class="btn btn-primary btn-sm">Yorumu Gönder</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <p class="small"><a asp-controller="Account" asp-action="Login">Giriş yap</a>, yorum yazmak ve puan vermek için.</p>
+        }
+
+        @foreach (var r in Model.Reviews)
+        {
+            <partial name="_ReviewCard" model="r" />
+        }
+    </div>
+</div>

@@ -1,0 +1,32 @@
+/* CineSense ortak stiller */
+body { background: #f6f7f9; }
+
+.hero { background: linear-gradient(135deg, #1f3864, #2e75b6); }
+
+/* Poster: 2:3 oranında görsel */
+.poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .5rem; background: #ddd; display: block; }
+
+/* Posteri olmayan içerikler için adıyla renkli kutu */
+.poster-placeholder {
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: .75rem;
+    color: #fff; font-weight: 600; font-size: .95rem;
+    background: linear-gradient(160deg, hsl(var(--hue), 45%, 35%), hsl(calc(var(--hue) + 40), 50%, 20%));
+}
+
+.title-card:hover .poster { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15); transition: .15s; }
+
+/* UI-04: Spoiler içeren yorum bulanık görünür */
+.spoiler { filter: blur(5px); user-select: none; }
+.spoiler.revealed { filter: none; user-select: auto; }
+
+.avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+.avatar-placeholder { display: flex; align-items: center; justify-content: center; background: #2e75b6; color: #fff; font-size: 2rem; font-weight: 700; }
+
+.feed { max-height: 520px; overflow-y: auto; }
+
+/* FG-29: Aylık izleme grafiği (sadece CSS ile çubuk grafik) */
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 220px; padding-top: 20px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; }
+.bar { background: #2e75b6; border-radius: 4px 4px 0 0; min-height: 2px; }
+.bar-value { font-size: .75rem; color: #555; }
+.bar-label { font-size: .7rem; color: #777; margin-top: 4px; white-space: nowrap; }

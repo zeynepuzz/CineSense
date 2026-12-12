@@ -1,0 +1,6 @@
+@model string
+@* UI-05: Form hatası, ilgili alanın hemen altında gösterilir *@
+@if (TempData.Peek("ErrorField") as string == Model && TempData.Peek("Error") != null)
+{
+    <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle"></i> @TempData.Peek("Error")</div>
+}

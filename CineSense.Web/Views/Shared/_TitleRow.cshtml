@@ -1,0 +1,7 @@
+@model List<TitleCardDto>
+<div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+    @foreach (var t in Model)
+    {
+        <div class="col"><partial name="_TitleCard" model="t" /></div>
+    }
+</div>

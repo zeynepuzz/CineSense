@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+.DS_Store
+
+# Kullanıcıların yüklediği profil resimleri
+CineSense.Web/wwwroot/uploads/avatars/*
+!CineSense.Web/wwwroot/uploads/avatars/.gitkeep
