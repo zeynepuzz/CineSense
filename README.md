@@ -12,7 +12,7 @@ dotnet build            # tüm projeleri derler (ilk seferde paketleri indirir)
 dotnet run --project CineSense.Web
 ```
 
-Tarayıcıda **https://localhost:7080** adresini açın (IL-01: HTTPS).
+Tarayıcıda **https://localhost:7080** adresini açın (IL-01: HTTPS). HTTPS sertifikası kurulu değilse `dotnet run --project CineSense.Web --launch-profile http` ile çalıştırıp **http://localhost:5080** adresini açın.
 
 - İlk seferde geliştirme sertifikasına güvenmek için bir kez `dotnet dev-certs https --trust` çalıştırın (Mac şifrenizi sorar).
 - İlk açılışta veritabanı (`CineSense.Web/cinesense.db`) otomatik oluşur ve örnek verilerle dolar.
@@ -54,7 +54,7 @@ cd CineSense.Web
 dotnet user-secrets set "Tmdb:ApiKey" "BURAYA_API_ANAHTARI"
 ```
 
-Sonra yönetici panelinden **TMDB'den senkronize et**'e basın. Anahtar kodda değil, User Secrets'ta saklanır (FOG-09).
+Uygulama açıldıktan birkaç saniye sonra posterler ve bilgiler otomatik olarak çekilir; sonra günde bir kez güncellenir. Yönetici panelindeki **TMDB'den senkronize et** butonuyla elle de çalıştırılabilir. Anahtar kodda değil, User Secrets'ta saklanır (FOG-09).
 
 ### Veritabanı SQL betiği
 
@@ -68,7 +68,7 @@ dotnet ef dbcontext script -p CineSense.Data -s CineSense.Web -o Database/CineSe
 
 | Proje | Katman | İçerik |
 |---|---|---|
-| CineSense.Common | Common | DTO'lar, enum'lar, sabitler, `Logging/` (log servisi), `Security/` (şifre hash ve kimlik yardımcıları) |
+| CineSense.Common | Common | DTO'lar, enum'lar, sabitler, `Logging/` (log servisi), `Security/` (şifre hash ve kimlik yardımcıları), `Helpers/` (kayıt kuralları, ad gizliliği) |
 | CineSense.Data | Data | Veritabanı bağlantı bilgisi, `Entities/` (BaseEntity + 17 entity), EF Core `CineSenseContext.cs`, örnek veri |
 | CineSense.DataAccess | DataAccess | `Interfaces/` (IRepository&lt;T&gt; + her entity için interface), `Repositories/`, `Tmdb/` istemcisi |
 | CineSense.Business | Business | `Services/` (iş kuralları), `Algorithms/` (Matrix Factorization, Naive Bayes, Jaccard), `Seed/` |
@@ -110,19 +110,19 @@ Aynı Business servisleri JSON olarak da sunulur (`Controllers/Api/TitlesApiCont
 | Interface Segregation | `IReadRepository<T>` + `IWriteRepository<T>` → `IRepository<T>`; her tablo için ayrı küçük interface | |
 | Open/Closed | `RecommendationStrategy` (yeni yöntem = yeni sınıf), `INotificationSender` | Mevcut kod değişmeden genişler |
 | Liskov Substitution | `HybridStrategy` ↔ `ColdStartStrategy`, `SignalRNotificationSender` ↔ `NullNotificationSender` (testlerde) | Alt sınıf, üst sınıfın yerine sorunsuz kullanılır |
-| Dependency Inversion | Servisler `IRatingRepository` gibi soyutlamalara bağlı; `INotificationSender` | Üst katman alt katmanın somut sınıfını bilmez |
+| Dependency Inversion | Servisler `IRatingRepository` gibi soyutlamalara bağlı; `INotificationSender`, `IEmailDomainChecker` (testlerde sahte sınıf) | Üst katman alt katmanın somut sınıfını bilmez |
 | Dependency Injection | `Program.cs` (`AddScoped`, `AddSingleton`) | Nesneleri framework oluşturup constructor'a verir |
 
 ## Gereksinim – kod eşlemesi (SRS)
 
 | Gereksinim | Nerede |
 |---|---|
-| FG-01, FG-02 Kayıt / giriş | `UserService.Register/Login`, `AccountController` |
+| FG-01, FG-02 Kayıt / giriş | `UserService.Register/Login` (giriş kullanıcı adı veya e-posta ile), `AccountController`, kurallar `Common/Helpers/AccountRules`, alan adı kontrolü `Business/Services/EmailDomainChecker` |
 | FG-03 Profil güncelleme | `UserService.UpdateProfile/ChangePassword/SetAvatar`, `Web/Services/AvatarStorage` (hazır avatar veya JPG/PNG/WEBP ≤2 MB yükleme), `Views/Account/Settings` |
 | Ad gizliliği | `Common/Helpers/NameHelper` — "Adımı tam göster" kapalıyken "Zeynep U." görünür |
 | FG-04 Profil sayfası | `UserService.GetProfile`, `Views/Users/Profile` |
 | FG-05 TMDB'den veri çekme | `TmdbClient`, `TmdbSyncService.ImportAsync` |
-| FG-06 Günlük otomatik güncelleme | `Web/Services/TmdbBackgroundService` |
+| FG-06 Günlük otomatik güncelleme | `Web/Services/TmdbBackgroundService` (açılıştan 5 sn sonra, sonra her 24 saatte) |
 | FG-07 Bulunamayan içeriği TMDB'den çekme | `TitlesController.Search`, `TmdbSyncService.SearchAndImportAsync` |
 | FG-08 Detay sayfası | `TitleService.GetDetail`, `Views/Titles/Detail` |
 | FG-09, FG-10 Arama, filtre, sıralama | `TitleService.Search`, `Views/Titles/Search` |

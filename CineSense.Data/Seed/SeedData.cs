@@ -81,7 +81,7 @@ public static class SeedData
         "irem", "mert", "ceren", "onur", "gizem", "baris", "ece", "kaan", "melis", "tolga",
         "derya", "serkan", "asli", "umut", "pinar", "hakan", "nazli", "oguz", "busra", "cem",
         "seda", "volkan", "ipek", "arda", "sena", "alp", "duygu", "eren", "yasemin", "berk",
-        // Aynı isimli kişiler: "zeynep" kullanıcı adı bir kez alındığı için diğer Zeynepler farklı ad seçmiştir
+        // Aynı isimli kişiler: Kullanıcı adı benzersiz olduğu için her biri farklı bir ad seçmiştir (zeynep_k, zeynep_34...)
         "zeynep_k", "zeynepyildiz", "zeynep_34", "ayse_sinema", "aysekaraca", "mehmet_k", "mehmetcan",
         "elif_film", "elifnur", "can_dizi", "burak_y", "selin_k", "emre_sinefil", "deniz_06"
     };
